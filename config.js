@@ -1,0 +1,6 @@
+/* Dados do Supabase da Véia Feia (Project Settings > API).
+   A chave "anon public" é feita pra ficar no site: ela só deixa
+   ver mesas ocupadas e fazer reservas, nunca ver nomes. */
+const SUPABASE_URL = '';
+const SUPABASE_ANON_KEY = '';
+const WHATSAPP_CASA = '5581993803901';
