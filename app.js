@@ -114,7 +114,7 @@ let enviando=false;
 $('#form').addEventListener('submit',async e=>{
  e.preventDefault();if(enviando)return;
  const d=days[st.day],nome=$('#nome').value.trim(),fone=$('#fone').value.trim(),obs=$('#obs').value.trim(),tk=takenOf(d);
- const err=late(d)?ERROS.TARDE:st.sel.length!==need()?`Escolha ${need()} ${need()>1?'mesas':'mesa'} na planta.`:st.sel.some(id=>tk[id])?ERROS.MESA_OCUPADA:!nome?'Diga seu nome.':fone.replace(/\D/g,'').length<10?'Coloque um WhatsApp com DDD.':!$('#ok').checked?'Marque que você entendeu o horário de chegada.':'';
+ const err=late(d)?ERROS.TARDE:st.sel.length!==need()?`Escolha ${need()} ${need()>1?'mesas':'mesa'} na planta.`:st.sel.some(id=>tk[id])?ERROS.MESA_OCUPADA:!nome?'Diga seu nome.':fone.replace(/\D/g,'').length<10?'Coloque um WhatsApp com DDD.':!$('#ok').checked?'Marque o combinado do horário de chegada, por favor.':'';
  $('#err').textContent=err;if(err){renderMap();return}
  enviando=true;const btn=$('#form button[type=submit]');btn.disabled=true;btn.textContent='Reservando...';
  const mesas=[...st.sel];let code;
@@ -125,7 +125,7 @@ $('#form').addEventListener('submit',async e=>{
  enviando=false;btn.disabled=false;btn.textContent='Reservar mesa';
  if(!EQUIPE)try{localStorage.setItem('vf-cliente',JSON.stringify({nome,fone}))}catch(x){}
  const areas=[...new Set(mesas.map(id=>AREA[T.find(t=>t.id===id).a]))].join(' e ');
- const msg=`Olá, Véia Feia! Fiz minha reserva:\n${fmtDay(d)}\n${st.pes} pessoas, mesa ${mesas.join(' e ')} (${areas})\nNome: ${nome}\nCódigo: ${code}${obs?'\nRecado: '+obs:''}\nEstou ciente: chego até 19h30, e se não chegar até 19h45 a reserva é cancelada.`;
+ const msg=`Olá, Véia Feia! Fiz minha reserva:\n${fmtDay(d)}\n${st.pes} pessoas, mesa ${mesas.join(' e ')} (${areas})\nNome: ${nome}\nCódigo: ${code}${obs?'\nRecado: '+obs:''}\nCombinado: chego até as 19h30 (tolerância até 19h45).`;
  $('#wa').href=`https://wa.me/${WHATSAPP_CASA}?text=${encodeURIComponent(msg)}`;
  $('#tcode').textContent=code;
  $('#tdl').innerHTML=[['Dia',fmtDay(d)],['Chegada','até 19h30'],['Pessoas',st.pes],['Mesa',`${mesas.join(' e ')}, ${areas}`],['Nome',nome]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
