@@ -71,12 +71,12 @@ function renderMap(){
  if(!areasOf(d).includes(st.area))st.area='interna';
  st.sel=st.sel.filter(id=>!tk[id]);
  $('#map').innerHTML=DECOR[st.area]+T.filter(t=>t.a===st.area).map(t=>{
-  const r=tk[t.id],e=st.sel.includes(t.id),cls=r?'res':e?'esc':'';
+  const r=tk[t.id],e=!EQUIPE&&st.sel.includes(t.id),cls=r?(r.chegou?'res cheg':'res'):e?'esc':'';
   const who=r&&r.nome?r.nome.split(' ')[0].slice(0,8):'';
   const ch=seats(t).map(([x,y,w,h])=>t.bis?`<circle class="ch" cx="${x}" cy="${y}" r="6"/>`:`<rect class="ch" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="3"/>`).join('');
   const neon=r?`<rect class="glow" x="${t.x-21}" y="${t.y-21}" width="42" height="42" rx="7"/><g class="orb" style="transform-origin:${t.x}px ${t.y}px"><circle cx="${t.x}" cy="${t.y}" r="31" fill="none" stroke="rgba(247,255,60,.35)" stroke-width="1.2" stroke-dasharray="2 4"/><circle cx="${t.x}" cy="${t.y-31}" r="7" fill="rgba(247,255,60,.3)"/><circle cx="${t.x}" cy="${t.y-31}" r="3.8" fill="#f7ff3c"/></g>`:'';
   const lab=r?'reservada':e?'escolhendo':'livre';
-  return`<g class="t ${cls}" data-id="${t.id}" ${r||fechou?'aria-disabled="true"':'tabindex="0" role="button"'} aria-pressed="${e}" aria-label="Mesa ${t.id}, ${t.cap||4} lugares, ${lab}${who?', '+esc(r.nome):''}">${neon}${ch}<rect class="top" x="${t.x-17}" y="${t.y-17}" width="34" height="34" rx="5"/><text x="${t.x}" y="${t.y-(r||e||t.bis?5:0)}">${t.id}</text>${r?`<text class="s" x="${t.x}" y="${t.y+9}">${who?esc(who):'RESERV.'}</text>`:e?`<text class="s" x="${t.x}" y="${t.y+9}">SUA</text>`:t.bis?`<text class="s" x="${t.x}" y="${t.y+11}">${t.cap===2?'2 lug.':'bistrô'}</text>`:''}</g>`;
+  return`<g class="t ${cls}" data-id="${t.id}" ${!EQUIPE&&(r||fechou)?'aria-disabled="true"':'tabindex="0" role="button"'} aria-pressed="${e}" aria-label="Mesa ${t.id}, ${t.cap||4} lugares, ${lab}${who?', '+esc(r.nome):''}">${neon}${ch}<rect class="top" x="${t.x-17}" y="${t.y-17}" width="34" height="34" rx="5"/><text x="${t.x}" y="${t.y-(r||e||t.bis?5:0)}">${t.id}</text>${r?`<text class="s" x="${t.x}" y="${t.y+9}">${who?esc(who):'RESERV.'}</text>`:e?`<text class="s" x="${t.x}" y="${t.y+9}">SUA</text>`:t.bis?`<text class="s" x="${t.x}" y="${t.y+11}">${t.cap===2?'2 lug.':'bistrô'}</text>`:''}</g>`;
  }).join('');
  document.querySelectorAll('.tab').forEach(b=>{const a=b.dataset.a,on=areasOf(d).includes(a);b.disabled=!on;b.setAttribute('aria-selected',a===st.area);const f=T.filter(t=>t.a===a&&!tk[t.id]).length;$('#c-'+a).textContent=on?`${f} ${f===1?'livre':'livres'}`:'só sex e sáb'});
  const s=statusOf(d),f=freeOf(d);
@@ -96,7 +96,7 @@ function renderPainel(){
  $('#ptitle').textContent=`Reservas de ${fmtDay(d)}`;
  const pes=l.reduce((s,r)=>s+(+r.pessoas||0),0),cheg=l.filter(r=>r.chegou).length;
  $('#stats').innerHTML=[[l.length,'reservas'],[pes,'pessoas'],[freeOf(d),'mesas livres'],[cheg,'já chegaram']].map(([v,t])=>`<div class="stat"><b>${v}</b>${t}</div>`).join('');
- $('#lista').innerHTML=l.length?l.map(r=>{const t=T.find(x=>x.id===r.mesas[0]);return`<div class="row${r.chegou?' ok':''}"><div class="m">${esc(r.mesas.join('+'))}<small>${esc(t?AREA[t.a]:'')}</small></div><div><b>${esc(r.nome)}</b><div class="note" style="margin:0">${esc(r.pessoas)} pessoas · ${esc(r.fone)} · ${esc(r.codigo)}${r.obs?' · '+esc(r.obs):''}</div></div><div class="acts" style="margin:0"><button class="btn sm" data-ok="${esc(r.id)}">${r.chegou?'Desfazer':'Chegou'}</button><button class="btn sm ghost" data-x="${esc(r.id)}">Cancelar</button></div></div>`}).join(''):'<p class="note">Nenhuma reserva nesse dia ainda.</p>';
+ $('#lista').innerHTML=l.length?l.map(r=>{const t=T.find(x=>x.id===r.mesas[0]);return`<div class="row${r.chegou?' ok':''}"><div class="m">${esc(r.mesas.join('+'))}<small>${esc(t?AREA[t.a]:'')}</small></div><div><b>${esc(r.nome)}</b><div class="note" style="margin:0">${esc(r.pessoas)} pessoas · ${esc(r.fone)} · ${esc(r.codigo)}${r.obs?' · '+esc(r.obs):''}</div></div><div class="acts" style="margin:0"><button class="btn sm ghost" data-ed="${esc(r.mesas[0])}">Editar</button><button class="btn sm" data-ok="${esc(r.id)}">${r.chegou?'Desfazer':'Chegou'}</button><button class="btn sm ghost" data-x="${esc(r.id)}">Cancelar</button></div></div>`}).join(''):'<p class="note">Nenhuma reserva nesse dia ainda.</p>';
 }
 function all(){renderDays();renderPes();renderMap()}
 
@@ -105,7 +105,7 @@ $('#days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b||
 $('#menos').onclick=()=>{st.pes=Math.max(1,st.pes-1);renderPes();renderMap()};
 $('#mais').onclick=()=>{st.pes=Math.min(20,st.pes+1);renderPes();renderMap()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{st.area=b.dataset.a;renderMap()});
-const pick=g=>{if(!g||g.classList.contains('res')||late(days[st.day]))return;const id=g.dataset.id;
+const pick=g=>{if(EQUIPE){if(g)abrir(g.dataset.id);return}if(!g||g.classList.contains('res')||late(days[st.day]))return;const id=g.dataset.id;
  if(st.sel.includes(id))st.sel=st.sel.filter(x=>x!==id);else{if(okSel()&&capOf(id)>=st.pes)st.sel=[];st.sel.push(id);trim()}
  renderMap();const n=document.querySelector(`.t[data-id="${id}"]`);n&&n.focus()};
 $('#map').addEventListener('click',e=>pick(e.target.closest('.t')));
@@ -141,10 +141,47 @@ $('#form').addEventListener('submit',async e=>{
 $('#nova').onclick=()=>{$('#ticketbox').hidden=true;window.scrollTo({top:0,behavior:'smooth'})};
 
 /* ---------- equipe ---------- */
+let atual=null,novaMesa=null;
+function abrir(id){
+ if(!EQUIPE)return;const d=days[st.day],r=takenOf(d)[id];atual=r||null;novaMesa=r?null:id;
+ $('#dtitle').textContent=r?`Mesa ${r.mesas.join(' e ')} · ${r.nome}`:`Mesa ${id} livre · nova reserva`;
+ $('#dmesas').value=r?r.mesas.join(', '):id;$('#dpes').value=r?r.pessoas:capOf(id);
+ $('#dnome').value=r?r.nome:'';$('#dfone').value=r?r.fone:'';$('#dobs').value=r?(r.obs||''):'';
+ $('#dcheg').checked=!!(r&&r.chegou);$('#dchegbox').hidden=!r;$('#dcancel').hidden=!r;$('#dcancel').textContent='Cancelar reserva';$('#derr').textContent='';
+ $('#dlg').showModal();
+}
+if(EQUIPE){
+ $('#dclose').onclick=()=>$('#dlg').close();
+ $('#dcancel').onclick=async()=>{const b=$('#dcancel');if(b.textContent!=='Toque de novo pra confirmar'){b.textContent='Toque de novo pra confirmar';return}
+  if(DEMO){cache[keyOf(days[st.day])]=list(days[st.day]).filter(z=>z!==atual)}
+  else{const {error}=await sb.from('reservas').update({cancelada:true}).eq('id',atual.id);if(error){$('#derr').textContent='Não deu pra cancelar. Tente de novo.';return}}
+  $('#dlg').close();if(DEMO)all();else refresh()};
+ $('#dsave').onclick=async()=>{
+  const d=days[st.day],tk=takenOf(d),ok=areasOf(d);
+  const mesas=[...new Set($('#dmesas').value.split(/[^0-9]+/).filter(Boolean).map(x=>String(+x)))];
+  const pes=parseInt($('#dpes').value,10),nome=$('#dnome').value.trim(),fone=$('#dfone').value.trim(),obs=$('#dobs').value.trim();
+  const bad=mesas.find(m=>{const t=T.find(x=>x.id===m);return!t||!ok.includes(t.a)});
+  const ocup=mesas.find(m=>tk[m]&&tk[m]!==atual);
+  const err=!mesas.length?'Diga o número da mesa.':bad?`A mesa ${bad} não existe ou não abre nesse dia.`:ocup?`A mesa ${ocup} já está reservada pra outra pessoa.`:!(pes>=1)?'Diga quantas pessoas.':!nome?'Coloque o nome.':fone.replace(/\D/g,'').length<8?'Coloque o WhatsApp com DDD.':'';
+  $('#derr').textContent=err;if(err)return;
+  const btn=$('#dsave');btn.disabled=true;
+  try{
+   if(atual){
+    const p={mesas:mesas.map(Number),pessoas:pes,nome,fone,obs:obs||null,chegou:$('#dcheg').checked};
+    if(DEMO)Object.assign(atual,p,{mesas});else{const {error}=await sb.from('reservas').update(p).eq('id',atual.id);if(error)throw error}
+   }else{
+    if(DEMO){(cache[keyOf(d)]??=[]).push({id:'n'+Date.now(),codigo:'VF-'+(1000+hash(nome)%9000),mesas,pessoas:pes,nome,fone,obs,chegou:false})}
+    else{const {error}=await sb.rpc('reservar',{p_dia:keyOf(d),p_mesas:mesas.map(Number),p_pessoas:pes,p_nome:nome,p_fone:fone,p_obs:obs||null});if(error)throw error}
+   }
+   $('#dlg').close();
+  }catch(x){$('#derr').textContent=errMsg(x)}
+  btn.disabled=false;if(DEMO)all();else refresh();
+ };
+}
 function telaEquipe(){
  if(!EQUIPE)return;
  $('#loginbox').hidden=logado;
- ['#main','#dados','#painel','#staffbar'].forEach(s=>$(s).hidden=!logado);
+ ['#main','#painel','#staffbar'].forEach(s=>$(s).hidden=!logado);
 }
 if(EQUIPE){
  $('#lform').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';
@@ -155,7 +192,7 @@ if(EQUIPE){
   if(!ok){await sb.auth.signOut();$('#lerr').textContent='Esse e-mail não está na lista da equipe.';return}
   logado=true;$('#lpass').value='';telaEquipe();refresh()});
  $('#sair').onclick=async()=>{if(sb)await sb.auth.signOut();logado=false;cache={};telaEquipe()};
- $('#lista').addEventListener('click',async e=>{const a=e.target.closest('[data-ok]'),x=e.target.closest('[data-x]');if(!a&&!x)return;
+ $('#lista').addEventListener('click',async e=>{const ed=e.target.closest('[data-ed]');if(ed){abrir(ed.dataset.ed);return}const a=e.target.closest('[data-ok]'),x=e.target.closest('[data-x]');if(!a&&!x)return;
   const id=(a||x).dataset[a?'ok':'x'],r=list(days[st.day]).find(r=>String(r.id)===id);if(!r)return;
   if(DEMO){if(a)r.chegou=!r.chegou;else cache[keyOf(days[st.day])]=list(days[st.day]).filter(z=>z!==r);all();return}
   const {error}=await sb.from('reservas').update(a?{chegou:!r.chegou}:{cancelada:true}).eq('id',r.id);

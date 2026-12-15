@@ -138,3 +138,12 @@ footer a{color:var(--amarelo)}
 .status{font:600 14px var(--cond);color:var(--soft)}
 .staffonly{display:none}
 body.equipe .staffonly{display:block}
+
+.k-c{background:#16130f;border:2px solid var(--livre);box-shadow:0 0 8px var(--livre)}
+body.equipe .t{cursor:pointer}
+.t.cheg .top{stroke:var(--livre)}.t.cheg text{fill:#8ff0b4}
+dialog{border:3px solid #0d0a07;border-radius:18px;padding:clamp(16px,3vw,26px);background:#ddc19c;color:#0d0a07;width:min(560px,calc(100vw - 24px));box-shadow:6px 6px 0 #7b4a26}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{color:#0d0a07}
+dialog .agree{padding:12px 14px;font-size:17px!important}
+@media(max-width:600px){dialog .form{grid-template-columns:minmax(0,1fr)}}

@@ -18,7 +18,7 @@
   <img class="logo" src="logo-bege.png" alt="Chopperia Véia Feia">
   <div>
    <h1 id="h1">Reservas da casa</h1>
-   <p id="sub">Veja quem reservou cada mesa, marque quem chegou e cancele quem não veio até 19h45. Também dá pra reservar pra quem ligar.</p>
+   <p id="sub">Planta do dia com o nome de quem reservou cada mesa.</p>
    <div class="pills"><span class="pill">Sua mesa fica guardada até as 19h30</span><span class="pill v">Sexta e sábado tem show</span></div>
   </div>
  </div>
@@ -43,10 +43,10 @@
  <div class="in app">
   <div class="side">
    <section class="card" aria-labelledby="l-dia">
-    <div class="lbl" id="l-dia"><span>1. Qual dia?</span><small id="mes"></small></div>
+    <div class="lbl" id="l-dia"><span>Dia</span><small id="mes"></small></div>
     <div class="days" id="days"></div>
    </section>
-   <section class="card" aria-labelledby="l-pes" id="pesbox">
+   <section class="card" aria-labelledby="l-pes" id="pesbox" hidden>
     <div class="lbl" id="l-pes"><span>2. Quantas pessoas?</span></div>
     <div class="step">
      <button type="button" id="menos" aria-label="Menos uma pessoa">−</button>
@@ -56,7 +56,7 @@
     </div>
     <p class="note" id="mesasnote"></p>
    </section>
-   <section class="rule" aria-labelledby="l-regra">
+   <section class="rule" aria-labelledby="l-regra" hidden>
     <h3 id="l-regra">Um combinado com carinho</h3>
     <div class="clock" aria-hidden="true">
      <div style="flex:5;background:#3b2414;color:#ddc19c">16h ou 17h<br>casa abre</div>
@@ -70,7 +70,7 @@
   </div>
 
   <section class="mapwrap" aria-labelledby="l-mapa">
-   <div class="lbl" id="l-mapa"><span id="l3">3. Planta do dia</span><small id="livres"></small></div>
+   <div class="lbl" id="l-mapa"><span id="l3">Planta do dia</span><small id="livres"></small></div>
    <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-a="interna">Área interna<small id="c-interna"></small></button>
     <button class="tab" role="tab" data-a="vidro">Casa de vidro<small id="c-vidro"></small></button>
@@ -78,13 +78,14 @@
    </div>
    <div id="banner"></div>
    <p class="status" id="upd" aria-live="polite">Carregando reservas...</p>
-   <div class="key"><span><i class="k-l"></i>Livre</span><span><i class="k-e"></i>Escolhendo</span><span><i class="k-r"></i>Reservada</span></div>
+   <div class="key"><span><i class="k-l"></i>Livre</span><span><i class="k-r"></i>Reservada</span><span><i class="k-c"></i>Já chegou</span></div>
+   <p class="note" style="margin:-4px 0 10px">Toque numa mesa reservada pra ver ou mudar a reserva. Toque numa mesa livre pra reservar pra alguém que ligou.</p>
    <div class="plan"><svg class="map" id="map" viewBox="0 0 400 300" role="group" aria-label="Planta das mesas vista de cima"></svg></div>
-   <div class="pick" id="pick">
+   <div class="pick" id="pick" hidden>
     <div><b id="picktxt"></b><div class="note" id="pickinfo" style="margin:0"></div></div>
     <button class="btn" id="go" disabled>Continuar</button>
    </div>
-   <p class="note">Planta vista de cima feita a partir das fotos, com os números reais das mesas. Todas de 4 lugares; bistrô é mesa alta.</p>
+   <p class="note">Planta vista de cima feita a partir das fotos, com os números reais das mesas. As mesas têm 4 lugares; os bistrôs da casa de vidro têm 2.</p>
   </section>
  </div>
 </main>
@@ -96,43 +97,24 @@
   <div class="lista" id="lista"></div>
  </div>
 </section>
-<section class="band" id="dados" style="padding-top:0" hidden>
- <div class="in">
-  <div class="dados">
-   <h2>Reservar pra um cliente</h2>
-   <p id="resumo" style="margin-bottom:16px"></p>
-   <form class="form" id="form" novalidate>
-    <label>Nome<input id="nome" autocomplete="name" placeholder="Como chamamos você"></label>
-    <label>WhatsApp<input id="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(81) 9 0000-0000"></label>
-    <label class="wide">Recado pra casa (opcional)<textarea id="obs" rows="2" placeholder="Aniversário (pode trazer bolo!), cadeirinha, vai levar o cachorro..."></textarea></label>
-    <label class="agree wide"><input type="checkbox" id="ok"><span>Combinado! Chego até as <b>19h30</b> e sei que, depois das <b>19h45</b>, a mesa é liberada pra outros amigos.</span></label>
-    <p class="err wide" id="err" role="alert"></p>
-    <div class="wide acts"><button class="btn" type="submit">Reservar mesa</button></div>
-   </form>
-  </div>
- </div>
-</section>
-
-<section class="band" id="ticketbox" style="padding-top:0" hidden>
- <div class="in">
-  <div class="ticket" aria-live="polite">
-   <div>
-    <div class="lbl" style="margin:0;color:#ddc19c"><span>Mesa reservada!</span></div>
-    <div class="code" id="tcode"></div>
-    <dl id="tdl"></dl>
-    <div class="acts">
-     <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Mandar comprovante no WhatsApp</a>
-     <button class="btn ghost" id="nova" type="button">Fazer outra reserva</button>
-    </div>
-    <p class="note" style="color:#c9b594">Sua mesa já aparece em neon na planta. WhatsApp da casa: (81) 99380-3901.</p>
-   </div>
-   <div class="limit"><small>Mesa guardada até</small>19h45</div>
-  </div>
- </div>
-</section>
 
 
 
+
+<div hidden><p id="resumo"></p><form id="form"><input id="nome"><input id="fone"><textarea id="obs"></textarea><input type="checkbox" id="ok"><p id="err"></p><button type="submit"></button></form><a id="wa"></a><div id="ticketbox"></div><div id="tcode"></div><dl id="tdl"></dl><button id="nova"></button></div>
+<dialog id="dlg">
+ <form class="form" id="dform" method="dialog" novalidate>
+  <h2 id="dtitle" class="wide" style="margin:0"></h2>
+  <label>Mesa(s)<input id="dmesas" inputmode="numeric" placeholder="Ex.: 7 ou 4,5"></label>
+  <label>Pessoas<input id="dpes" type="number" min="1" max="40" inputmode="numeric"></label>
+  <label>Nome<input id="dnome"></label>
+  <label>WhatsApp<input id="dfone" type="tel" inputmode="tel"></label>
+  <label class="wide">Observação da equipe<textarea id="dobs" rows="3" placeholder="Ex.: vai chegar 19h40, aniversário, trocou pra mesa 7"></textarea></label>
+  <label class="agree wide" id="dchegbox"><input type="checkbox" id="dcheg"><span>Cliente já chegou</span></label>
+  <p class="err wide" id="derr" role="alert"></p>
+  <div class="wide acts"><button class="btn" id="dsave" type="button">Salvar</button><button class="btn ghost" id="dcancel" type="button" style="color:#6e2a2a;border-color:#6e2a2a">Cancelar reserva</button><button class="btn ghost" id="dclose" type="button" style="color:#0d0a07;border-color:#0d0a07">Fechar</button></div>
+ </form>
+</dialog>
 <footer class="band">
  <div class="in">
   <p>Chopperia Véia Feia · Bons amigos e chopp gelado! · Ter a qui 17h às 0h · Sex e sáb 16h às 0h30 · Dom 16h às 23h · Seg fechado · <a href="https://delivery.sistemapallas.com.br/veiafeiachoperia">Ver cardápio</a> · @chopperiaveiafeia</p>
