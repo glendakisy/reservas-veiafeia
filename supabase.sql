@@ -98,3 +98,9 @@ grant execute on function public.reservar(date, int[], int, text, text, text) to
 -- 6. E-mail(s) da equipe: troque pelo e-mail que você criou em Authentication > Users
 insert into public.equipe (email) values ('COLOQUE-O-EMAIL-DA-EQUIPE-AQUI@exemplo.com')
 on conflict do nothing;
+
+-- Permissões de tabela (projetos novos do Supabase não dão por padrão)
+grant select, update on public.reservas to authenticated;
+revoke all on public.reservas from anon;
+alter table public.reservas drop constraint if exists nome_ok;
+alter table public.reservas add constraint nome_ok check (length(trim(nome)) >= 2) not valid;

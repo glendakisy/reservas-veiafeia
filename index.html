@@ -79,8 +79,8 @@
    <h2>Seus dados</h2>
    <p id="resumo" style="margin-bottom:16px"></p>
    <form class="form" id="form" novalidate>
-    <label>Nome<input id="nome" autocomplete="name" placeholder="Como chamamos você"></label>
-    <label>WhatsApp<input id="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(81) 9 0000-0000"></label>
+    <label>Nome (obrigatório) *<input id="nome" required minlength="2" autocomplete="name" placeholder="Seu nome e sobrenome"></label>
+    <label>WhatsApp (obrigatório) *<input required id="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(81) 9 0000-0000"></label>
     <label class="wide">Recado pra casa (opcional)<textarea id="obs" rows="2" placeholder="Aniversário (pode trazer bolo!), cadeirinha, vai levar o cachorro..."></textarea></label>
     <label class="agree wide"><input type="checkbox" id="ok"><span>Combinado! Chego até as <b>19h30</b> e sei que, depois das <b>19h45</b>, a mesa é liberada pra outros amigos.</span></label>
     <p class="err wide" id="err" role="alert"></p>

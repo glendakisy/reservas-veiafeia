@@ -22,7 +22,7 @@ const late=d=>{if(keyOf(d)!==keyOf(today))return false;const n=new Date();return
 const sb=(typeof SUPABASE_URL==='string'&&SUPABASE_URL&&window.supabase)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const DEMO=!sb;
 let cache={},logado=false,lastErr='';
-const ERROS={MESA_OCUPADA:'Opa, alguém acabou de reservar essa mesa. Escolha outra.',FECHADO:'Segunda a casa não abre.',TARDE:'As reservas pra hoje fecharam às 19h30.',EXTERNA_FECHADA:'A área externa só abre na sexta e no sábado.',MESAS_PESSOAS:'A quantidade de mesas não bate com o número de pessoas.',DIA_INVALIDO:'Esse dia não está aberto pra reserva.',MESA_INVALIDA:'Mesa inválida.'};
+const ERROS={MESA_OCUPADA:'Opa, alguém acabou de reservar essa mesa. Escolha outra.',FECHADO:'Segunda a casa não abre.',TARDE:'As reservas pra hoje fecharam às 19h30.',EXTERNA_FECHADA:'A área externa só abre na sexta e no sábado.',MESAS_PESSOAS:'A quantidade de mesas não bate com o número de pessoas.',DIA_INVALIDO:'Esse dia não está aberto pra reserva.',MESA_INVALIDA:'Mesa inválida.',nome_ok:'O nome é obrigatório.'};
 const errMsg=e=>{const m=String(e?.message||e||'');for(const k in ERROS)if(m.includes(k))return ERROS[k];return'Não deu pra reservar agora. Tente de novo ou chame no WhatsApp.'};
 
 /* modo demonstração (sem Supabase configurado) */
@@ -36,7 +36,13 @@ async function refresh(){
   if(DEMO){days.forEach(d=>cache[keyOf(d)]=demoList(d))}
   else if(EQUIPE&&logado){
    const {data,error}=await sb.from('reservas').select('id,codigo,dia,mesas,pessoas,nome,fone,obs,chegou').gte('dia',k0).lte('dia',k1).eq('cancelada',false).order('criada_em');
-   if(error)throw error;cache={};data.forEach(r=>(cache[r.dia]??=[]).push({...r,mesas:r.mesas.map(String)}));
+   if(error){
+    /* sem permissão de ler a tabela: mostra ao menos as mesas ocupadas */
+    const r2=await sb.rpc('mesas_ocupadas',{d_ini:k0,d_fim:k1});if(r2.error)throw error;
+    cache={};r2.data.forEach(r=>(cache[r.dia]??=[]).push({id:'',codigo:'',mesas:[String(r.mesa)],pessoas:'',nome:'(nome indisponível)',fone:'',obs:'',chegou:false}));
+    all();$('#upd').textContent='Mesas ocupadas aparecendo, mas os NOMES estão bloqueados no Supabase. Falta rodar o ajuste (liberar-equipe.sql).';return;
+   }
+   cache={};data.forEach(r=>(cache[r.dia]??=[]).push({...r,mesas:r.mesas.map(String)}));
   }else{
    const {data,error}=await sb.rpc('mesas_ocupadas',{d_ini:k0,d_fim:k1});
    if(error)throw error;cache={};data.forEach(r=>(cache[r.dia]??=[]).push({mesas:[String(r.mesa)]}));
@@ -118,7 +124,7 @@ let enviando=false;
 $('#form').addEventListener('submit',async e=>{
  e.preventDefault();if(enviando)return;
  const d=days[st.day],nome=$('#nome').value.trim(),fone=$('#fone').value.trim(),obs=$('#obs').value.trim(),tk=takenOf(d);
- const err=late(d)?ERROS.TARDE:!okSel()?`Escolha mesas que somem pelo menos ${st.pes} lugares.`:st.sel.some(id=>tk[id])?ERROS.MESA_OCUPADA:!nome?'Diga seu nome.':fone.replace(/\D/g,'').length<10?'Coloque um WhatsApp com DDD.':!$('#ok').checked?'Marque o combinado do horário de chegada, por favor.':'';
+ const err=late(d)?ERROS.TARDE:!okSel()?`Escolha mesas que somem pelo menos ${st.pes} lugares.`:st.sel.some(id=>tk[id])?ERROS.MESA_OCUPADA:nome.replace(/[^A-Za-zÀ-ÿ]/g,'').length<2?'O nome é obrigatório: escreva seu nome pra gente saber de quem é a mesa.':fone.replace(/\D/g,'').length<10?'Coloque um WhatsApp com DDD.':!$('#ok').checked?'Marque o combinado do horário de chegada, por favor.':'';
  $('#err').textContent=err;if(err){renderMap();return}
  enviando=true;const btn=$('#form button[type=submit]');btn.disabled=true;btn.textContent='Reservando...';
  const mesas=[...st.sel];let code;
