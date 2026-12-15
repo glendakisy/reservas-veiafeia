@@ -49,6 +49,7 @@ const list=d=>cache[keyOf(d)]||[];
 
 /* ---------- estado e desenho ---------- */
 let st={day:Math.max(0,days.findIndex(d=>!closed(d))),pes:4,area:'interna',sel:[]};
+const zonaOf=id=>{const t=T.find(x=>x.id===id);return t?(t.zona||AREA[t.a]):''};
 const capOf=id=>(T.find(t=>t.id===id)||{}).cap||4;
 const capSel=(a=st.sel)=>a.reduce((s,id)=>s+capOf(id),0);
 const okSel=()=>capSel()>=st.pes;
@@ -74,9 +75,9 @@ function renderMap(){
   const r=tk[t.id],e=!EQUIPE&&st.sel.includes(t.id),cls=r?(r.chegou?'res cheg':'res'):e?'esc':'';
   const who=r&&r.nome?r.nome.split(' ')[0].slice(0,8):'';
   const ch=seats(t).map(([x,y,w,h])=>t.bis?`<circle class="ch" cx="${x}" cy="${y}" r="6"/>`:`<rect class="ch" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="3"/>`).join('');
-  const neon=r?`<rect class="glow" x="${t.x-21}" y="${t.y-21}" width="42" height="42" rx="7"/><g class="orb" style="transform-origin:${t.x}px ${t.y}px"><circle cx="${t.x}" cy="${t.y}" r="31" fill="none" stroke="rgba(247,255,60,.35)" stroke-width="1.2" stroke-dasharray="2 4"/><circle cx="${t.x}" cy="${t.y-31}" r="7" fill="rgba(247,255,60,.3)"/><circle cx="${t.x}" cy="${t.y-31}" r="3.8" fill="#f7ff3c"/></g>`:'';
+  const neon=r?`${t.round?`<circle class="glow" cx="${t.x}" cy="${t.y}" r="22"/>`:`<rect class="glow" x="${t.x-21}" y="${t.y-21}" width="42" height="42" rx="7"/>`}<g class="orb" style="transform-origin:${t.x}px ${t.y}px"><circle cx="${t.x}" cy="${t.y}" r="31" fill="none" stroke="rgba(247,255,60,.35)" stroke-width="1.2" stroke-dasharray="2 4"/><circle cx="${t.x}" cy="${t.y-31}" r="7" fill="rgba(247,255,60,.3)"/><circle cx="${t.x}" cy="${t.y-31}" r="3.8" fill="#f7ff3c"/></g>`:'';
   const lab=r?'reservada':e?'escolhendo':'livre';
-  return`<g class="t ${cls}" data-id="${t.id}" ${!EQUIPE&&(r||fechou)?'aria-disabled="true"':'tabindex="0" role="button"'} aria-pressed="${e}" aria-label="Mesa ${t.id}, ${t.cap||4} lugares, ${lab}${who?', '+esc(r.nome):''}">${neon}${ch}<rect class="top" x="${t.x-17}" y="${t.y-17}" width="34" height="34" rx="5"/><text x="${t.x}" y="${t.y-(r||e||t.bis?5:0)}">${t.id}</text>${r?`<text class="s" x="${t.x}" y="${t.y+9}">${who?esc(who):'RESERV.'}</text>`:e?`<text class="s" x="${t.x}" y="${t.y+9}">SUA</text>`:t.bis?`<text class="s" x="${t.x}" y="${t.y+11}">${t.cap===2?'2 lug.':'bistrô'}</text>`:''}</g>`;
+  return`<g class="t ${cls}" data-id="${t.id}" ${!EQUIPE&&(r||fechou)?'aria-disabled="true"':'tabindex="0" role="button"'} aria-pressed="${e}" aria-label="Mesa ${t.id}, ${t.cap||4} lugares, ${lab}${who?', '+esc(r.nome):''}">${neon}${ch}${t.round?`<circle class="top" cx="${t.x}" cy="${t.y}" r="18"/>`:`<rect class="top" x="${t.x-17}" y="${t.y-17}" width="34" height="34" rx="5"/>`}<text x="${t.x}" y="${t.y-(r||e||t.bis?5:0)}">${t.id}</text>${r?`<text class="s" x="${t.x}" y="${t.y+9}">${who?esc(who):'RESERV.'}</text>`:e?`<text class="s" x="${t.x}" y="${t.y+9}">SUA</text>`:t.bis?`<text class="s" x="${t.x}" y="${t.y+11}">${t.cap===2?'2 lug.':'bistrô'}</text>`:''}</g>`;
  }).join('');
  document.querySelectorAll('.tab').forEach(b=>{const a=b.dataset.a,on=areasOf(d).includes(a);b.disabled=!on;b.setAttribute('aria-selected',a===st.area);const f=T.filter(t=>t.a===a&&!tk[t.id]).length;$('#c-'+a).textContent=on?`${f} ${f===1?'livre':'livres'}`:'só sex e sáb'});
  const s=statusOf(d),f=freeOf(d);
@@ -96,7 +97,7 @@ function renderPainel(){
  $('#ptitle').textContent=`Reservas de ${fmtDay(d)}`;
  const pes=l.reduce((s,r)=>s+(+r.pessoas||0),0),cheg=l.filter(r=>r.chegou).length;
  $('#stats').innerHTML=[[l.length,'reservas'],[pes,'pessoas'],[freeOf(d),'mesas livres'],[cheg,'já chegaram']].map(([v,t])=>`<div class="stat"><b>${v}</b>${t}</div>`).join('');
- $('#lista').innerHTML=l.length?l.map(r=>{const t=T.find(x=>x.id===r.mesas[0]);return`<div class="row${r.chegou?' ok':''}"><div class="m">${esc(r.mesas.join('+'))}<small>${esc(t?AREA[t.a]:'')}</small></div><div><b>${esc(r.nome)}</b><div class="note" style="margin:0">${esc(r.pessoas)} pessoas · ${esc(r.fone)} · ${esc(r.codigo)}${r.obs?' · '+esc(r.obs):''}</div></div><div class="acts" style="margin:0"><button class="btn sm ghost" data-ed="${esc(r.mesas[0])}">Editar</button><button class="btn sm" data-ok="${esc(r.id)}">${r.chegou?'Desfazer':'Chegou'}</button><button class="btn sm ghost" data-x="${esc(r.id)}">Cancelar</button></div></div>`}).join(''):'<p class="note">Nenhuma reserva nesse dia ainda.</p>';
+ $('#lista').innerHTML=l.length?l.map(r=>{const t=T.find(x=>x.id===r.mesas[0]);return`<div class="row${r.chegou?' ok':''}"><div class="m">${esc(r.mesas.join('+'))}<small>${esc(t?(t.zona||AREA[t.a]):'')}</small></div><div><b>${esc(r.nome)}</b><div class="note" style="margin:0">${esc(r.pessoas)} pessoas · ${esc(r.fone)} · ${esc(r.codigo)}${r.obs?' · '+esc(r.obs):''}</div></div><div class="acts" style="margin:0"><button class="btn sm ghost" data-ed="${esc(r.mesas[0])}">Editar</button><button class="btn sm" data-ok="${esc(r.id)}">${r.chegou?'Desfazer':'Chegou'}</button><button class="btn sm ghost" data-x="${esc(r.id)}">Cancelar</button></div></div>`}).join(''):'<p class="note">Nenhuma reserva nesse dia ainda.</p>';
 }
 function all(){renderDays();renderPes();renderMap()}
 
@@ -127,8 +128,8 @@ $('#form').addEventListener('submit',async e=>{
  }catch(x){$('#err').textContent=errMsg(x);enviando=false;btn.disabled=false;btn.textContent='Reservar mesa';await refresh();return}
  enviando=false;btn.disabled=false;btn.textContent='Reservar mesa';
  if(!EQUIPE)try{localStorage.setItem('vf-cliente',JSON.stringify({nome,fone}))}catch(x){}
- const areas=[...new Set(mesas.map(id=>AREA[T.find(t=>t.id===id).a]))].join(' e ');
- const msg=`Olá, Véia Feia! Fiz minha reserva:\n${fmtDay(d)}\n${st.pes} pessoas, mesa ${mesas.join(' e ')} (${areas})\nNome: ${nome}\nCódigo: ${code}${obs?'\nRecado: '+obs:''}\nCombinado: chego até as 19h30 (tolerância até 19h45).`;
+ const areas=[...new Set(mesas.map(id=>zonaOf(id)))].join(' e ');
+ const msg=`Olá, Véia Feia! Quero confirmar minha reserva:\n${fmtDay(d)}\n${st.pes} pessoas, mesa ${mesas.join(' e ')} (${areas})\nNome: ${nome}\nCódigo: ${code}${obs?'\nRecado: '+obs:''}\nCombinado: chego até as 19h30 (tolerância até 19h45).`;
  $('#wa').href=`https://wa.me/${WHATSAPP_CASA}?text=${encodeURIComponent(msg)}`;
  $('#tcode').textContent=code;
  $('#tdl').innerHTML=[['Dia',fmtDay(d)],['Chegada','até 19h30'],['Pessoas',st.pes],['Mesa',`${mesas.join(' e ')}, ${areas}`],['Nome',nome]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');

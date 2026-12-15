@@ -147,3 +147,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog h2{color:#0d0a07}
 dialog .agree{padding:12px 14px;font-size:17px!important}
 @media(max-width:600px){dialog .form{grid-template-columns:minmax(0,1fr)}}
+
+.neonbtn{position:relative;display:inline-grid;place-items:center;min-height:60px;padding:3px;border-radius:16px;overflow:hidden;text-decoration:none;isolation:isolate;box-shadow:0 0 18px rgba(247,255,60,.45)}
+.neonbtn::before{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 70%,#f7ff3c 85%,#fff 90%,transparent 100%);z-index:-2}
+.neonbtn::after{content:"";position:absolute;inset:3px;border-radius:13px;background:#16130f;border:1.5px solid rgba(247,255,60,.55);z-index:-1}
+.neonbtn span{padding:12px 22px;font:700 20px/1.15 var(--cond);color:#f7ff3c;text-align:center}
+.neonbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.neonbtn::before{animation:spin 2.2s linear infinite}}
+.clique{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:#f7ff3c;color:#0d0a07;font:700 15px var(--cond);padding:6px 14px 6px 8px;align-self:center;transform:rotate(-3deg)}
+.envie{color:#f6eee2;font-weight:600;margin:12px 0 4px}
+.zap{color:#c9b594;margin:0 0 8px}.zap b{color:#f7ff3c}
