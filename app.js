@@ -151,7 +151,22 @@ function abrir(id){
  $('#dcheg').checked=!!(r&&r.chegou);$('#dchegbox').hidden=!r;$('#dcancel').hidden=!r;$('#dcancel').textContent='Cancelar reserva';$('#derr').textContent='';
  $('#dlg').showModal();
 }
+function resumo(){
+ const d=days[st.day],l=[...list(d)];
+ const ordem=['interna','vidro','externa'],tOf=r=>T.find(x=>x.id===r.mesas[0])||{};
+ l.sort((a,b)=>ordem.indexOf(tOf(a).a)-ordem.indexOf(tOf(b).a)||(+a.mesas[0])-(+b.mesas[0]));
+ const pes=l.reduce((s,r)=>s+(+r.pessoas||0),0),mesas=l.reduce((s,r)=>s+r.mesas.length,0);
+ const linhas=l.map(r=>({mesa:r.mesas.join('+'),local:zonaOf(r.mesas[0]),nome:r.nome,pes:r.pessoas,obs:r.obs||'',cheg:r.chegou}));
+ const txt=[`RESUMO VÉIA FEIA · ${fmtDay(d)}`,`${l.length} reservas · ${pes} pessoas · ${mesas} mesas ocupadas · ${freeOf(d)} livres`,'',...linhas.map(x=>`Mesa ${x.mesa} · ${x.local} · ${x.nome} · ${x.pes}p${x.cheg?' · chegou':''}${x.obs?' · '+x.obs:''}`)].join('\n');
+ $('#rbody').innerHTML=`<h2 style="margin:0 0 4px">Resumo · ${esc(fmtDay(d))}</h2><p class="rtot"><b>${l.length}</b> reservas · <b>${pes}</b> pessoas · <b>${mesas}</b> mesas ocupadas · <b>${freeOf(d)}</b> livres</p>`+(l.length?`<table class="rt"><thead><tr><th>Mesa</th><th>Local</th><th>Nome</th><th>Pessoas</th></tr></thead><tbody>${linhas.map(x=>`<tr><td><b>${esc(x.mesa)}</b></td><td>${esc(x.local)}</td><td>${esc(x.nome)}${x.cheg?' ✓':''}${x.obs?`<small>${esc(x.obs)}</small>`:''}</td><td>${esc(x.pes)}</td></tr>`).join('')}</tbody></table>`:'<p>Nenhuma reserva nesse dia.</p>');
+ $('#rzap').href='https://wa.me/?text='+encodeURIComponent(txt);$('#rmsg').textContent='';
+ $('#rcopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#rmsg').textContent='Copiado!'}catch(x){$('#rmsg').textContent='Não deu pra copiar. Selecione o texto e copie.'}};
+ $('#rdlg').showModal();
+}
 if(EQUIPE){
+ $('#gerar').onclick=resumo;
+ $('#rclose').onclick=()=>$('#rdlg').close();
+ $('#rprint').onclick=()=>window.print();
  $('#dclose').onclick=()=>$('#dlg').close();
  $('#dcancel').onclick=async()=>{const b=$('#dcancel');if(b.textContent!=='Toque de novo pra confirmar'){b.textContent='Toque de novo pra confirmar';return}
   if(DEMO){cache[keyOf(days[st.day])]=list(days[st.day]).filter(z=>z!==atual)}

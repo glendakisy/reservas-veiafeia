@@ -157,3 +157,12 @@ dialog .agree{padding:12px 14px;font-size:17px!important}
 .clique{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:#f7ff3c;color:#0d0a07;font:700 15px var(--cond);padding:6px 14px 6px 8px;align-self:center;transform:rotate(-3deg)}
 .envie{color:#f6eee2;font-weight:600;margin:12px 0 4px}
 .zap{color:#c9b594;margin:0 0 8px}.zap b{color:#f7ff3c}
+
+.phead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:12px}
+dialog.resumo{width:min(680px,calc(100vw - 24px))}
+.rtot{font:600 17px var(--cond);margin:0 0 10px}.rtot b{font-size:20px}
+.rt{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:12px;background:#fffdf8;border-radius:10px;overflow:hidden}
+.rt th{text-align:left;font:700 14px var(--cond);background:#0d0a07;color:#f2c14e;padding:6px 10px}
+.rt td{padding:6px 10px;border-top:1px solid #e6d6bf;vertical-align:top}
+.rt small{display:block;color:#6b5640;font-size:13px}
+@media print{body>*:not(#rdlg){display:none!important}dialog.resumo{position:static;box-shadow:none;border:0;width:100%;background:#fff}.noprint{display:none!important}}

@@ -92,7 +92,7 @@
 
 <section class="band" id="painel" style="padding-top:0" hidden>
  <div class="in">
-  <h2 id="ptitle">Reservas do dia</h2>
+  <div class="phead"><h2 id="ptitle" style="margin:0">Reservas do dia</h2><button class="btn" id="gerar" type="button">Gerar resumo do dia</button></div>
   <div class="stats" id="stats"></div>
   <div class="lista" id="lista"></div>
  </div>
@@ -102,6 +102,11 @@
 
 
 <div hidden><p id="resumo"></p><form id="form"><input id="nome"><input id="fone"><textarea id="obs"></textarea><input type="checkbox" id="ok"><p id="err"></p><button type="submit"></button></form><a id="wa"></a><div id="ticketbox"></div><div id="tcode"></div><dl id="tdl"></dl><button id="nova"></button></div>
+<dialog id="rdlg" class="resumo">
+ <div id="rbody"></div>
+ <div class="acts noprint"><button class="btn" id="rcopy" type="button">Copiar</button><a class="btn ghost" id="rzap" href="#" target="_blank" rel="noopener" style="color:#0d0a07;border-color:#0d0a07">Mandar no WhatsApp</a><button class="btn ghost" id="rprint" type="button" style="color:#0d0a07;border-color:#0d0a07">Imprimir</button><button class="btn ghost" id="rclose" type="button" style="color:#0d0a07;border-color:#0d0a07">Fechar</button></div>
+ <p class="err noprint" id="rmsg" style="min-height:0"></p>
+</dialog>
 <dialog id="dlg">
  <form class="form" id="dform" method="dialog" novalidate>
   <h2 id="dtitle" class="wide" style="margin:0"></h2>
