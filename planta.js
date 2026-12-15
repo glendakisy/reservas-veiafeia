@@ -6,7 +6,7 @@ add('interna',3,135,64,{noT:1});add('interna',2,195,64,{noT:1});add('interna',1,
 add('interna',4,118,150,{noR:1});add('interna',5,152,150,{noL:1});
 add('interna',6,50,190);add('interna',7,225,195);add('interna',8,325,245);
 /* casa de vidro: bistrô (foto 2) e sofá (foto 3) */
-[14,13,12,11,10,9].forEach((n,i)=>add('vidro',n,45+i*62,90,{bis:1}));
+[14,13,12,11,10,9].forEach((n,i)=>add('vidro',n,45+i*62,90,{bis:1,cap:2,noT:1,noB:1}));
 [22,21,20,19,18,17].forEach((n,i)=>add('vidro',n,45+i*62,212,{noB:1}));
 /* área externa (foto 4) */
 [[23,100],[24,165],[29,230],[30,300]].forEach(([n,x])=>add('externa',n,x,62));
@@ -22,7 +22,7 @@ const DECOR={
   <rect x="140" y="288" width="80" height="12" fill="#141821"/><text class="zt2" x="180" y="292">Entrada</text>`,
  vidro:`<rect class="glass" x="8" y="26" width="384" height="250" rx="8"/>
   <rect x="10" y="28" width="380" height="16" fill="#1f4a2c"/><text class="zt2" x="200" y="36" style="fill:#a9e2b8">Floreira junto ao vidro</text>
-  <text class="zt2" x="200" y="128">Bistrô · mesas altas</text>
+  <text class="zt2" x="200" y="128">Bistrô · mesas altas pra 2 pessoas</text>
   <path d="M30 146h340" stroke="#4a5263" stroke-dasharray="4 4"/>
   <text class="zt2" x="200" y="166">Mesas no sofá</text>
   <rect x="10" y="246" width="380" height="20" rx="6" fill="#4a2a26"/><text class="zt2" x="200" y="256" style="fill:#e0c9b5">Sofá estofado junto ao vidro</text>

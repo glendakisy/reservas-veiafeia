@@ -57,6 +57,8 @@ declare
   dow     int  := extract(isodow from p_dia);           -- 1 = segunda ... 7 = domingo
   externa int[] := array[15,16,23,24,25,26,27,28,29,30,31];
   cod     text;
+  lugares int;
+  menor   int;
 begin
   if p_dia < hoje or p_dia > hoje + 30 then raise exception 'DIA_INVALIDO'; end if;
   if dow = 1 then raise exception 'FECHADO'; end if;
@@ -65,7 +67,11 @@ begin
      or exists (select 1 from unnest(p_mesas) m where m < 1 or m > 31)
      or cardinality(p_mesas) <> (select count(distinct m) from unnest(p_mesas) m)
   then raise exception 'MESA_INVALIDA'; end if;
-  if cardinality(p_mesas) <> ceil(p_pessoas / 4.0) then raise exception 'MESAS_PESSOAS'; end if;
+  -- bistrôs da casa de vidro (9 a 14) têm 2 lugares; as outras mesas têm 4
+  select sum(case when m between 9 and 14 then 2 else 4 end), min(case when m between 9 and 14 then 2 else 4 end)
+    into lugares, menor from unnest(p_mesas) m;
+  if lugares < p_pessoas or (cardinality(p_mesas) > 1 and lugares - menor >= p_pessoas)
+  then raise exception 'MESAS_PESSOAS'; end if;
   if dow not in (5, 6) and p_mesas && externa then raise exception 'EXTERNA_FECHADA'; end if;
 
   -- trava o dia pra duas pessoas não pegarem a mesma mesa ao mesmo tempo
