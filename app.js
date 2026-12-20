@@ -16,13 +16,17 @@ const days=[...Array(14)].map((_,i)=>{const d=new Date(today);d.setDate(d.getDat
 const areasOf=d=>show(d)?['interna','vidro','externa']:['interna','vidro'];
 const tablesOf=d=>T.filter(t=>areasOf(d).includes(t.a));
 const fmtDay=d=>`${DOW[d.getDay()]} ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`;
-const late=d=>{if(keyOf(d)!==keyOf(today))return false;const n=new Date();return n.getHours()*60+n.getMinutes()>19*60+30};
+/* reservas pelo site: até as 17h do próprio dia (hora de Recife) */
+const LIMITE=17*60;
+const minRecife=()=>{try{const p=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Recife',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());return +p.find(x=>x.type==='hour').value*60+ +p.find(x=>x.type==='minute').value}catch(e){const n=new Date();return n.getHours()*60+n.getMinutes()}};
+const passou17=()=>minRecife()>=LIMITE;
+const late=d=>!EQUIPE&&keyOf(d)===keyOf(today)&&passou17();
 
 /* ---------- dados ---------- */
 const sb=(typeof SUPABASE_URL==='string'&&SUPABASE_URL&&window.supabase)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const DEMO=!sb;
 let cache={},logado=false,lastErr='';
-const ERROS={MESA_OCUPADA:'Opa, alguém acabou de reservar essa mesa. Escolha outra.',FECHADO:'Segunda a casa não abre.',TARDE:'As reservas pra hoje fecharam às 19h30.',EXTERNA_FECHADA:'A área externa só abre na sexta e no sábado.',MESAS_PESSOAS:'A quantidade de mesas não bate com o número de pessoas.',DIA_INVALIDO:'Esse dia não está aberto pra reserva.',MESA_INVALIDA:'Mesa inválida.',nome_ok:'O nome é obrigatório.'};
+const ERROS={MESA_OCUPADA:'Opa, alguém acabou de reservar essa mesa. Escolha outra.',FECHADO:'Segunda a casa não abre.',TARDE:'As reservas pelo site pra hoje fecharam às 17h. Fale com a gente no WhatsApp.',EXTERNA_FECHADA:'A área externa só abre na sexta e no sábado.',MESAS_PESSOAS:'A quantidade de mesas não bate com o número de pessoas.',DIA_INVALIDO:'Esse dia não está aberto pra reserva.',MESA_INVALIDA:'Mesa inválida.',nome_ok:'O nome é obrigatório.'};
 const errMsg=e=>{const m=String(e?.message||e||'');for(const k in ERROS)if(m.includes(k))return ERROS[k];return'Não deu pra reservar agora. Tente de novo ou chame no WhatsApp.'};
 
 /* modo demonstração (sem Supabase configurado) */
@@ -88,7 +92,7 @@ function renderMap(){
  document.querySelectorAll('.tab').forEach(b=>{const a=b.dataset.a,on=areasOf(d).includes(a);b.disabled=!on;b.setAttribute('aria-selected',a===st.area);const f=T.filter(t=>t.a===a&&!tk[t.id]).length;$('#c-'+a).textContent=on?`${f} ${f===1?'livre':'livres'}`:'só sex e sáb'});
  const s=statusOf(d),f=freeOf(d);
  $('#livres').textContent=`${f} de ${tablesOf(d).length} mesas livres`;
- $('#banner').innerHTML=fechou?`<div class="banner lot"><b>Reservas pra hoje encerradas.</b> Elas fecham às 19h30. Escolha outro dia ou venha direto pra casa.</div>`:s==='lot'?`<div class="banner lot"><b>LOTADO em ${esc(fmtDay(d))}.</b> Todas as mesas já foram reservadas. Escolha outro dia ou chame no WhatsApp pra lista de espera.</div>`:s==='quase'?`<div class="banner quase"><b>Corre, tá quase lotando!</b> ${f===1?'Só resta 1 mesa livre':'Só restam '+f+' mesas livres'} em ${esc(fmtDay(d))}.</div>`:!show(d)?`<div class="banner info">A área externa abre pra reserva só na sexta e no sábado.</div>`:'';
+ $('#banner').innerHTML=fechou?`<div class="banner lot"><b>Reservas pra hoje encerradas.</b> Pelo site, as reservas do dia vão até as 17h. Escolha outro dia ou chame a gente no WhatsApp.</div>`:s==='lot'?`<div class="banner lot"><b>LOTADO em ${esc(fmtDay(d))}.</b> Todas as mesas já foram reservadas. Escolha outro dia ou chame no WhatsApp pra lista de espera.</div>`:s==='quase'?`<div class="banner quase"><b>Corre, tá quase lotando!</b> ${f===1?'Só resta 1 mesa livre':'Só restam '+f+' mesas livres'} em ${esc(fmtDay(d))}.</div>`:!show(d)?`<div class="banner info">A área externa abre pra reserva só na sexta e no sábado.</div>`:'';
  const sel=st.sel.length,cap=capSel(),ok=okSel(),falta=st.pes-cap;
  $('#picktxt').textContent=sel?`Mesa${sel>1?'s':''} ${st.sel.join(' e ')} · ${cap} lugares`:'Toque numa mesa verde';
  $('#pickinfo').textContent=!ok?(sel?`Faltam ${falta} ${falta===1?'lugar':'lugares'} pra ${st.pes} pessoas. Escolha mais uma mesa.`:`Escolha mesas que somem ${st.pes} ${st.pes===1?'lugar':'lugares'} ou mais.`):`${fmtDay(d)} · ${st.pes} ${st.pes===1?'pessoa':'pessoas'} · chegada até 19h30`;
@@ -221,10 +225,12 @@ if(EQUIPE){
   if(error)$('#upd').textContent='Não deu pra salvar. Tente de novo.';await refresh()});
 }
 
+let eraTarde=null;
+function avisoTopo(){const box=document.getElementById('aviso17');if(!box||EQUIPE)return;const t=passou17();box.hidden=!t;if(t!==eraTarde){if(eraTarde!==null)all();eraTarde=t}}
 bulbs();all();
 (async()=>{
  if(EQUIPE&&sb){const {data}=await sb.auth.getSession();if(data.session){const {data:ok}=await sb.rpc('eh_equipe');logado=!!ok}}
- telaEquipe();refresh();
+ telaEquipe();refresh();avisoTopo();setInterval(avisoTopo,30000);
  setInterval(()=>{if(!document.hidden&&(!EQUIPE||logado))refresh()},20000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!EQUIPE||logado))refresh()});
 })();

@@ -166,3 +166,11 @@ dialog.resumo{width:min(680px,calc(100vw - 24px))}
 .rt td{padding:6px 10px;border-top:1px solid #e6d6bf;vertical-align:top}
 .rt small{display:block;color:#6b5640;font-size:13px}
 @media print{body>*:not(#rdlg){display:none!important}dialog.resumo{position:static;box-shadow:none;border:0;width:100%;background:#fff}.noprint{display:none!important}}
+/* aviso das 17h */
+.aviso17{margin:14px max(12px,calc((100% - 1100px)/2)) 0;padding:14px 18px;border-radius:14px;background:#f2c14e;color:#0d0a07;border:3px solid #0d0a07;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 0 22px rgba(242,193,78,.55)}
+.aviso17[hidden]{display:none}
+.aviso17 p{margin:0;font-size:17px;flex:1 1 260px}
+.aviso17 b{font:700 20px var(--cond)}
+.zapbtn{display:inline-flex;align-items:center;gap:8px;background:#1fa855;color:#fff;font:700 18px var(--cond);text-decoration:none;padding:12px 20px;border-radius:999px;border:2px solid #0d0a07;white-space:nowrap}
+.zapbtn::before{content:"";width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px #1fa855}
+.zapbtn:hover,.zapbtn:focus-visible{filter:brightness(1.1);outline:3px solid #0d0a07;outline-offset:2px}

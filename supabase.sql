@@ -62,7 +62,7 @@ declare
 begin
   if p_dia < hoje or p_dia > hoje + 30 then raise exception 'DIA_INVALIDO'; end if;
   if dow = 1 then raise exception 'FECHADO'; end if;
-  if p_dia = hoje and agora::time > time '19:30' then raise exception 'TARDE'; end if;
+  if p_dia = hoje and agora::time >= time '17:00' and not public.eh_equipe() then raise exception 'TARDE'; end if;
   if p_mesas is null or cardinality(p_mesas) = 0
      or exists (select 1 from unnest(p_mesas) m where m < 1 or m > 31)
      or cardinality(p_mesas) <> (select count(distinct m) from unnest(p_mesas) m)
