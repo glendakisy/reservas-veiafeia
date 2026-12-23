@@ -68,9 +68,14 @@ begin
      or cardinality(p_mesas) <> (select count(distinct m) from unnest(p_mesas) m)
   then raise exception 'MESA_INVALIDA'; end if;
   -- bistrôs da casa de vidro (9 a 14) têm 2 lugares; as outras mesas têm 4
-  select sum(case when m between 9 and 14 then 2 else 4 end), min(case when m between 9 and 14 then 2 else 4 end)
+  -- regra da casa: sobrou 1 pessoa, vai 1 cadeira extra (se houver mesa de 4); sobrou 2+, abre outra mesa
+  select sum(case when m between 9 and 14 then 2 else 4 end), count(*) filter (where m not between 9 and 14)
     into lugares, menor from unnest(p_mesas) m;
-  if lugares < p_pessoas or (cardinality(p_mesas) > 1 and lugares - menor >= p_pessoas)
+  if lugares + (case when menor > 0 then 1 else 0 end) < p_pessoas
+     or (cardinality(p_mesas) > 1 and exists (
+       select 1 from unnest(p_mesas) m
+       where lugares - (case when m between 9 and 14 then 2 else 4 end)
+             + (case when menor - (case when m between 9 and 14 then 0 else 1 end) > 0 then 1 else 0 end) >= p_pessoas))
   then raise exception 'MESAS_PESSOAS'; end if;
   if dow not in (5, 6) and p_mesas && externa then raise exception 'EXTERNA_FECHADA'; end if;
 

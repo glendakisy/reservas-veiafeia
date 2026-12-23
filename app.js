@@ -62,8 +62,12 @@ let st={day:Math.max(0,days.findIndex(d=>!closed(d))),pes:4,area:'interna',sel:[
 const zonaOf=id=>{const t=T.find(x=>x.id===id);return t?(t.zona||AREA[t.a]):''};
 const capOf=id=>(T.find(t=>t.id===id)||{}).cap||4;
 const capSel=(a=st.sel)=>a.reduce((s,id)=>s+capOf(id),0);
-const okSel=()=>capSel()>=st.pes;
-const trim=()=>{for(;;){const c=capSel(),i=st.sel.findIndex(id=>c-capOf(id)>=st.pes);if(i<0||st.sel.length<2)break;st.sel.splice(i,1)}};
+/* regra da casa: sobrou 1 pessoa, vai 1 cadeira extra numa mesa de 4; sobrou 2 ou mais, abre outra mesa */
+const extraOf=a=>a.some(id=>capOf(id)===4)?1:0;
+const capEf=(a=st.sel)=>capSel(a)+extraOf(a);
+const cadeiraOf=(mesas,pes)=>pes>capSel(mesas.map(String))?1:0;
+const okSel=()=>st.sel.length>0&&capEf()>=st.pes;
+const trim=()=>{for(;;){if(st.sel.length<2)break;const i=st.sel.findIndex(id=>capEf(st.sel.filter(x=>x!==id))>=st.pes);if(i<0)break;st.sel.splice(i,1)}};
 const takenOf=d=>{const m={};list(d).forEach(r=>r.mesas.forEach(id=>m[id]=r));return m};
 const freeOf=d=>{const tk=takenOf(d);return tablesOf(d).filter(t=>!tk[t.id]).length};
 const statusOf=d=>{const f=freeOf(d);return f===0?'lot':f<=3?'quase':''};
@@ -93,12 +97,12 @@ function renderMap(){
  const s=statusOf(d),f=freeOf(d);
  $('#livres').textContent=`${f} de ${tablesOf(d).length} mesas livres`;
  $('#banner').innerHTML=fechou?`<div class="banner lot"><b>Reservas pra hoje encerradas.</b> Pelo site, as reservas do dia vão até as 17h. Escolha outro dia ou chame a gente no WhatsApp.</div>`:s==='lot'?`<div class="banner lot"><b>LOTADO em ${esc(fmtDay(d))}.</b> Todas as mesas já foram reservadas. Escolha outro dia ou chame no WhatsApp pra lista de espera.</div>`:s==='quase'?`<div class="banner quase"><b>Corre, tá quase lotando!</b> ${f===1?'Só resta 1 mesa livre':'Só restam '+f+' mesas livres'} em ${esc(fmtDay(d))}.</div>`:!show(d)?`<div class="banner info">A área externa abre pra reserva só na sexta e no sábado.</div>`:'';
- const sel=st.sel.length,cap=capSel(),ok=okSel(),falta=st.pes-cap;
- $('#picktxt').textContent=sel?`Mesa${sel>1?'s':''} ${st.sel.join(' e ')} · ${cap} lugares`:'Toque numa mesa verde';
- $('#pickinfo').textContent=!ok?(sel?`Faltam ${falta} ${falta===1?'lugar':'lugares'} pra ${st.pes} pessoas. Escolha mais uma mesa.`:`Escolha mesas que somem ${st.pes} ${st.pes===1?'lugar':'lugares'} ou mais.`):`${fmtDay(d)} · ${st.pes} ${st.pes===1?'pessoa':'pessoas'} · chegada até 19h30`;
+ const sel=st.sel.length,cap=capSel(),ok=okSel(),falta=st.pes-capEf(),cad=ok&&cap<st.pes;
+ $('#picktxt').textContent=sel?`Mesa${sel>1?'s':''} ${st.sel.join(' e ')} · ${cap} lugares${cad?' + 1 cadeira extra':''}`:'Toque numa mesa verde';
+ $('#pickinfo').textContent=!ok?(sel?`Pra ${st.pes} pessoas, escolha mais uma mesa.`:`Escolha mesas que somem ${st.pes} ${st.pes===1?'lugar':'lugares'} ou mais.`):`${fmtDay(d)} · ${st.pes} ${st.pes===1?'pessoa':'pessoas'}${cad?' · a gente coloca 1 cadeira extra na mesa':''} · chegada até 19h30`;
  $('#go').disabled=!ok;
- $('#mesasnote').textContent='As mesas têm 4 lugares. Os bistrôs da casa de vidro têm 2.';
- $('#resumo').textContent=ok?`${fmtDay(d)} · ${st.pes} ${st.pes===1?'pessoa':'pessoas'} · mesa${sel>1?'s':''} ${st.sel.join(' e ')}`:'Escolha dia, pessoas e mesa acima.';
+ $('#mesasnote').textContent='As mesas têm 4 lugares. Se sobrar 1 pessoa, a gente coloca 1 cadeira extra; se sobrarem 2 ou mais, escolha outra mesa. Os bistrôs da casa de vidro têm 2.';
+ $('#resumo').textContent=ok?`${fmtDay(d)} · ${st.pes} ${st.pes===1?'pessoa':'pessoas'} · mesa${sel>1?'s':''} ${st.sel.join(' e ')}${cad?' + 1 cadeira extra':''}`:'Escolha dia, pessoas e mesa acima.';
  if(EQUIPE&&logado)renderPainel();
 }
 function renderPes(){$('#pes').textContent=st.pes;$('#pestxt').textContent=st.pes===1?'pessoa':'pessoas';trim()}
@@ -107,7 +111,7 @@ function renderPainel(){
  $('#ptitle').textContent=`Reservas de ${fmtDay(d)}`;
  const pes=l.reduce((s,r)=>s+(+r.pessoas||0),0),cheg=l.filter(r=>r.chegou).length;
  $('#stats').innerHTML=[[l.length,'reservas'],[pes,'pessoas'],[freeOf(d),'mesas livres'],[cheg,'já chegaram']].map(([v,t])=>`<div class="stat"><b>${v}</b>${t}</div>`).join('');
- $('#lista').innerHTML=l.length?l.map(r=>{const t=T.find(x=>x.id===r.mesas[0]);return`<div class="row${r.chegou?' ok':''}"><div class="m">${esc(r.mesas.join('+'))}<small>${esc(t?(t.zona||AREA[t.a]):'')}</small></div><div><b>${esc(r.nome)}</b><div class="note" style="margin:0">${esc(r.pessoas)} pessoas · ${esc(r.fone)} · ${esc(r.codigo)}${r.obs?' · '+esc(r.obs):''}</div></div><div class="acts" style="margin:0"><button class="btn sm ghost" data-ed="${esc(r.mesas[0])}">Editar</button><button class="btn sm" data-ok="${esc(r.id)}">${r.chegou?'Desfazer':'Chegou'}</button><button class="btn sm ghost" data-x="${esc(r.id)}">Cancelar</button></div></div>`}).join(''):'<p class="note">Nenhuma reserva nesse dia ainda.</p>';
+ $('#lista').innerHTML=l.length?l.map(r=>{const t=T.find(x=>x.id===r.mesas[0]);return`<div class="row${r.chegou?' ok':''}"><div class="m">${esc(r.mesas.join('+'))}<small>${esc(t?(t.zona||AREA[t.a]):'')}</small></div><div><b>${esc(r.nome)}</b><div class="note" style="margin:0">${esc(r.pessoas)} pessoas${cadeiraOf(r.mesas,+r.pessoas)?' (+1 cadeira extra)':''} · ${esc(r.fone)} · ${esc(r.codigo)}${r.obs?' · '+esc(r.obs):''}</div></div><div class="acts" style="margin:0"><button class="btn sm ghost" data-ed="${esc(r.mesas[0])}">Editar</button><button class="btn sm" data-ok="${esc(r.id)}">${r.chegou?'Desfazer':'Chegou'}</button><button class="btn sm ghost" data-x="${esc(r.id)}">Cancelar</button></div></div>`}).join(''):'<p class="note">Nenhuma reserva nesse dia ainda.</p>';
 }
 function all(){renderDays();renderPes();renderMap()}
 
@@ -117,7 +121,7 @@ $('#menos').onclick=()=>{st.pes=Math.max(1,st.pes-1);renderPes();renderMap()};
 $('#mais').onclick=()=>{st.pes=Math.min(20,st.pes+1);renderPes();renderMap()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{st.area=b.dataset.a;renderMap()});
 const pick=g=>{if(EQUIPE){if(g)abrir(g.dataset.id);return}if(!g||g.classList.contains('res')||late(days[st.day]))return;const id=g.dataset.id;
- if(st.sel.includes(id))st.sel=st.sel.filter(x=>x!==id);else{if(okSel()&&capOf(id)>=st.pes)st.sel=[];st.sel.push(id);trim()}
+ if(st.sel.includes(id))st.sel=st.sel.filter(x=>x!==id);else{if(okSel()&&capEf([id])>=st.pes)st.sel=[];st.sel.push(id);trim()}
  renderMap();const n=document.querySelector(`.t[data-id="${id}"]`);n&&n.focus()};
 $('#map').addEventListener('click',e=>pick(e.target.closest('.t')));
 $('#map').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e.target.closest('.t'))}});
@@ -139,10 +143,10 @@ $('#form').addEventListener('submit',async e=>{
  enviando=false;btn.disabled=false;btn.textContent='Reservar mesa';
  if(!EQUIPE)try{localStorage.setItem('vf-cliente',JSON.stringify({nome,fone}))}catch(x){}
  const areas=[...new Set(mesas.map(id=>zonaOf(id)))].join(' e ');
- const msg=`Olá, Véia Feia! Quero confirmar minha reserva:\n${fmtDay(d)}\n${st.pes} pessoas, mesa ${mesas.join(' e ')} (${areas})\nNome: ${nome}\nCódigo: ${code}${obs?'\nRecado: '+obs:''}\nCombinado: chego até as 19h30 (tolerância até 19h45).`;
+ const msg=`Olá, Véia Feia! Quero confirmar minha reserva:\n${fmtDay(d)}\n${st.pes} pessoas, mesa ${mesas.join(' e ')} (${areas})${cadeiraOf(mesas,st.pes)?' + 1 cadeira extra':''}\nNome: ${nome}\nCódigo: ${code}${obs?'\nRecado: '+obs:''}\nCombinado: chego até as 19h30 (tolerância até 19h45).`;
  $('#wa').href=`https://wa.me/${WHATSAPP_CASA}?text=${encodeURIComponent(msg)}`;
  $('#tcode').textContent=code;
- $('#tdl').innerHTML=[['Dia',fmtDay(d)],['Chegada','até 19h30'],['Pessoas',st.pes],['Mesa',`${mesas.join(' e ')}, ${areas}`],['Nome',nome]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+ $('#tdl').innerHTML=[['Dia',fmtDay(d)],['Chegada','até 19h30'],['Pessoas',st.pes],['Mesa',`${mesas.join(' e ')}, ${areas}${cadeiraOf(mesas,st.pes)?' + 1 cadeira extra':''}`],['Nome',nome]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
  $('#ticketbox').hidden=false;
  st.area=T.find(t=>t.id===mesas[0]).a;st.sel=[];$('#ok').checked=false;$('#obs').value='';
  if(EQUIPE){$('#nome').value='';$('#fone').value=''}
@@ -166,9 +170,9 @@ function resumo(){
  const ordem=['interna','vidro','externa'],tOf=r=>T.find(x=>x.id===r.mesas[0])||{};
  l.sort((a,b)=>ordem.indexOf(tOf(a).a)-ordem.indexOf(tOf(b).a)||(+a.mesas[0])-(+b.mesas[0]));
  const pes=l.reduce((s,r)=>s+(+r.pessoas||0),0),mesas=l.reduce((s,r)=>s+r.mesas.length,0);
- const linhas=l.map(r=>({mesa:r.mesas.join('+'),local:zonaOf(r.mesas[0]),nome:r.nome,pes:r.pessoas,obs:r.obs||'',cheg:r.chegou}));
- const txt=[`RESUMO VÉIA FEIA · ${fmtDay(d)}`,`${l.length} reservas · ${pes} pessoas · ${mesas} mesas ocupadas · ${freeOf(d)} livres`,'',...linhas.map(x=>`Mesa ${x.mesa} · ${x.local} · ${x.nome} · ${x.pes}p${x.cheg?' · chegou':''}${x.obs?' · '+x.obs:''}`)].join('\n');
- $('#rbody').innerHTML=`<h2 style="margin:0 0 4px">Resumo · ${esc(fmtDay(d))}</h2><p class="rtot"><b>${l.length}</b> reservas · <b>${pes}</b> pessoas · <b>${mesas}</b> mesas ocupadas · <b>${freeOf(d)}</b> livres</p>`+(l.length?`<table class="rt"><thead><tr><th>Mesa</th><th>Local</th><th>Nome</th><th>Pessoas</th></tr></thead><tbody>${linhas.map(x=>`<tr><td><b>${esc(x.mesa)}</b></td><td>${esc(x.local)}</td><td>${esc(x.nome)}${x.cheg?' ✓':''}${x.obs?`<small>${esc(x.obs)}</small>`:''}</td><td>${esc(x.pes)}</td></tr>`).join('')}</tbody></table>`:'<p>Nenhuma reserva nesse dia.</p>');
+ const linhas=l.map(r=>({mesa:r.mesas.join('+'),local:zonaOf(r.mesas[0]),nome:r.nome,pes:r.pessoas,cad:cadeiraOf(r.mesas,+r.pessoas),obs:r.obs||'',cheg:r.chegou}));
+ const txt=[`RESUMO VÉIA FEIA · ${fmtDay(d)}`,`${l.length} reservas · ${pes} pessoas · ${mesas} mesas ocupadas · ${freeOf(d)} livres`,'',...linhas.map(x=>`Mesa ${x.mesa} · ${x.local} · ${x.nome} · ${x.pes}p${x.cad?' (+1 cadeira)':''}${x.cheg?' · chegou':''}${x.obs?' · '+x.obs:''}`)].join('\n');
+ $('#rbody').innerHTML=`<h2 style="margin:0 0 4px">Resumo · ${esc(fmtDay(d))}</h2><p class="rtot"><b>${l.length}</b> reservas · <b>${pes}</b> pessoas · <b>${mesas}</b> mesas ocupadas · <b>${freeOf(d)}</b> livres</p>`+(l.length?`<table class="rt"><thead><tr><th>Mesa</th><th>Local</th><th>Nome</th><th>Pessoas</th></tr></thead><tbody>${linhas.map(x=>`<tr><td><b>${esc(x.mesa)}</b></td><td>${esc(x.local)}</td><td>${esc(x.nome)}${x.cheg?' ✓':''}${x.obs?`<small>${esc(x.obs)}</small>`:''}</td><td>${esc(x.pes)}${x.cad?'<small>+1 cadeira</small>':''}</td></tr>`).join('')}</tbody></table>`:'<p>Nenhuma reserva nesse dia.</p>');
  $('#rzap').href='https://wa.me/?text='+encodeURIComponent(txt);$('#rmsg').textContent='';
  $('#rcopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#rmsg').textContent='Copiado!'}catch(x){$('#rmsg').textContent='Não deu pra copiar. Selecione o texto e copie.'}};
  $('#rdlg').showModal();
